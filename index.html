@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe AI Lab | Unbeatable Minimax</title>
+    <!-- Google Fonts for Outfit and Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>TIC-TAC-TOE <span class="gradient-text">AI LAB</span></h1>
+            <p class="subtitle">An educational demonstration of Minimax & Alpha-Beta Search Algorithms</p>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left Side: Controls & Scoreboard -->
+            <aside class="sidebar">
+                <!-- Mode & Difficulty Settings -->
+                <section class="card settings-card">
+                    <h2><i class="fa-solid fa-sliders"></i> Game Controls</h2>
+                    
+                    <div class="control-group">
+                        <label for="game-mode">Play Mode</label>
+                        <select id="game-mode" class="select-input">
+                            <option value="human-ai">Human vs AI</option>
+                            <option value="ai-ai">AI vs AI (Simulation)</option>
+                            <option value="human-human">Human vs Human</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group" id="difficulty-group">
+                        <label for="ai-difficulty">AI Difficulty</label>
+                        <select id="ai-difficulty" class="select-input">
+                            <option value="unbeatable">Unbeatable (Minimax + Alpha-Beta)</option>
+                            <option value="medium">Medium (Tactical)</option>
+                            <option value="easy">Easy (Random)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group" id="player-sign-group">
+                        <label>Your Symbol</label>
+                        <div class="radio-toggle">
+                            <input type="radio" id="sign-x" name="player-sign" value="X" checked>
+                            <label for="sign-x" class="radio-label X-theme">X</label>
+                            <input type="radio" id="sign-o" name="player-sign" value="O">
+                            <label for="sign-o" class="radio-label O-theme">O</label>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="start-player">Starting Player</label>
+                        <select id="start-player" class="select-input">
+                            <option value="player1">Player 1 (X)</option>
+                            <option value="player2">Player 2 (O)</option>
+                        </select>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="reset-btn" class="btn primary-btn"><i class="fa-solid fa-rotate-left"></i> Restart Game</button>
+                        <button id="clear-stats-btn" class="btn secondary-btn"><i class="fa-solid fa-trash-can"></i> Clear Stats</button>
+                    </div>
+                </section>
+
+                <!-- Scoreboard -->
+                <section class="card scoreboard-card">
+                    <h2><i class="fa-solid fa-trophy"></i> Scoreboard</h2>
+                    <div class="scores-grid">
+                        <div class="score-box" id="score-p1-box">
+                            <div class="score-label" id="score-p1-label">Player X</div>
+                            <div class="score-value" id="score-p1">0</div>
+                        </div>
+                        <div class="score-box" id="score-draws-box">
+                            <div class="score-label">Draws</div>
+                            <div class="score-value" id="score-draws">0</div>
+                        </div>
+                        <div class="score-box" id="score-p2-box">
+                            <div class="score-label" id="score-p2-label">AI O</div>
+                            <div class="score-value" id="score-p2">0</div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Center: Game Board -->
+            <main class="game-area">
+                <!-- Status Banner -->
+                <div class="status-banner" id="status-banner">
+                    <span id="status-text">Your turn! Click an empty square.</span>
+                </div>
+
+                <!-- Board Wrapper for aspect ratio and winning lines -->
+                <div class="board-wrapper">
+                    <div class="board" id="board">
+                        <button class="cell" data-index="0" aria-label="Cell 1"></button>
+                        <button class="cell" data-index="1" aria-label="Cell 2"></button>
+                        <button class="cell" data-index="2" aria-label="Cell 3"></button>
+                        <button class="cell" data-index="3" aria-label="Cell 4"></button>
+                        <button class="cell" data-index="4" aria-label="Cell 5"></button>
+                        <button class="cell" data-index="5" aria-label="Cell 6"></button>
+                        <button class="cell" data-index="6" aria-label="Cell 7"></button>
+                        <button class="cell" data-index="7" aria-label="Cell 8"></button>
+                        <button class="cell" data-index="8" aria-label="Cell 9"></button>
+                    </div>
+                    <!-- SVG Overlay for Winning Line -->
+                    <svg class="board-overlay" id="board-overlay" viewBox="0 0 300 300">
+                        <line id="winning-line" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent-win)" stroke-width="8" stroke-linecap="round" />
+                    </svg>
+                </div>
+            </main>
+
+            <!-- Right Side: AI Analytics & Game Log -->
+            <aside class="sidebar">
+                <!-- AI Search Analytics -->
+                <section class="card analytics-card">
+                    <h2><i class="fa-solid fa-chart-line"></i> AI Analytics</h2>
+                    <div class="stats-list">
+                        <div class="stat-item">
+                            <span class="stat-label">Algorithm</span>
+                            <span class="stat-value" id="stat-algo">Minimax + Alpha-Beta</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Nodes Evaluated</span>
+                            <span class="stat-value highlight" id="stat-nodes">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Search Time</span>
+                            <span class="stat-value highlight" id="stat-time">0 ms</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Max Depth Reached</span>
+                            <span class="stat-value" id="stat-depth">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Evaluation Score</span>
+                            <span class="stat-value" id="stat-score">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-thought-box">
+                        <div class="thought-title">AI Explainer</div>
+                        <p id="ai-thought">Configure the game and make a move! The AI's decision process will be displayed here in real time.</p>
+                    </div>
+                </section>
+
+                <!-- Game Logs -->
+                <section class="card logs-card">
+                    <h2><i class="fa-solid fa-receipt"></i> Game Log</h2>
+                    <div class="logs-container" id="logs-container">
+                        <div class="log-entry system">System initialized. Ready for play!</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="ai.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
